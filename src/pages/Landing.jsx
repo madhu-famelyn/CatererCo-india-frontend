@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { CategoryCard } from "@/components/marketing/CategoryCard";
 import { eventCategories, testimonials, emirates } from "@/data/mock";
+import { getMinEventDate } from "@/lib/format";
 import heroBg from "@/assets/hero-bg.jpg";
 
 export default function Landing() {
@@ -60,6 +61,7 @@ export default function Landing() {
               </select>
               <input
                 type="date"
+                min={getMinEventDate(2)}
                 className="h-12 rounded-xl border border-white/15 bg-white/10 px-3 text-sm text-white/80 backdrop-blur focus:outline-none focus:ring-2 focus:ring-white/25"
               />
               <Link to="/events/new" className="contents">

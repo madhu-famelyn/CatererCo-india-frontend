@@ -197,6 +197,7 @@ export default function CatererProfile() {
         emirate: profile.emirate || "Hyderabad",
         about: profile.about || "",
         min_order_plates: profile.min_order_plates ?? 0,
+        max_order_plates: profile.max_order_plates ?? 0,
         google_rating: profile.google_rating ?? "",
         years_in_business: profile.years_in_business ?? "",
         orders_delivered: profile.orders_delivered ?? "",
@@ -292,6 +293,16 @@ export default function CatererProfile() {
 
   const handleSave = () => {
     if (!profile?.id) return;
+    const minPax = formData.min_order_plates !== "" && !isNaN(Number(formData.min_order_plates)) ? Number(formData.min_order_plates) : 0;
+    const maxPax = formData.max_order_plates !== "" && !isNaN(Number(formData.max_order_plates)) ? Number(formData.max_order_plates) : 0;
+    if (minPax < 0 || maxPax < 0) {
+      toast.error("Minimum PAX and Maximum PAX cannot be negative.");
+      return;
+    }
+    if (minPax > 0 && maxPax > 0 && maxPax < minPax) {
+      toast.error("Maximum PAX must be greater than or equal to Minimum PAX.");
+      return;
+    }
     if (customServices.some((service) =>
       !service.name.trim() ||
       (service.price !== "" && (!Number.isFinite(Number(service.price)) || Number(service.price) < 0))
@@ -337,7 +348,8 @@ export default function CatererProfile() {
       address: formData.address,
       emirate: formData.emirate,
       about: formData.about,
-      min_order_plates: formData.min_order_plates !== "" && !isNaN(Number(formData.min_order_plates)) ? Number(formData.min_order_plates) : 0,
+      min_order_plates: minPax,
+      max_order_plates: maxPax,
       cuisine_types: selectedCuisines,
       is_eco_friendly: isEcoFriendly,
       eco_practices: isEcoFriendly ? ["iso_14001"] : [],
@@ -425,7 +437,7 @@ export default function CatererProfile() {
             <p className="text-xs text-muted-foreground mb-4">
               These stats are shown to customers on menu builder and caterer cards. They build trust and help customers choose you.
             </p>
-            <div className="grid gap-4 md:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               <Field label="Google Rating (out of 5)">
                 <div className="relative">
                   <Star className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-amber-400" />
@@ -468,13 +480,23 @@ export default function CatererProfile() {
                   />
                 </div>
               </Field>
-              <Field label="Min. Plates / Guests">
+              <Field label="Minimum PAX">
                 <Input
                   name="min_order_plates"
                   type="number"
                   min="0"
                   placeholder="0 (No minimum)"
                   value={formData.min_order_plates ?? 0}
+                  onChange={handleChange}
+                />
+              </Field>
+              <Field label="Maximum PAX">
+                <Input
+                  name="max_order_plates"
+                  type="number"
+                  min="0"
+                  placeholder="0 (No maximum)"
+                  value={formData.max_order_plates ?? 0}
                   onChange={handleChange}
                 />
               </Field>

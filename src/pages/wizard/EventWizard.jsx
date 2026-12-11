@@ -18,7 +18,7 @@ import { Card } from "@/components/ui/Card";
 import { useEventDraft } from "@/store/eventStore";
 import { eventCategories, emirates } from "@/data/mock";
 import { cn } from "@/lib/cn";
-import { AED } from "@/lib/format";
+import { AED, getMinEventDate } from "@/lib/format";
 import FoodCategoriesSelector from "@/components/common/FoodCategoriesSelector";
 
 function Chip({ active, children, onClick, hasError }) {
@@ -50,6 +50,7 @@ export default function EventWizard() {
   // Track sections attempted by the user to trigger validation indicators
   const [touchedSections, setTouchedSections] = useState({});
   const [globalErrorMsg, setGlobalErrorMsg] = useState("");
+  const minEventDate = getMinEventDate(2);
 
   // Validation function per section
   const getSectionErrors = (sectionNum) => {
@@ -59,7 +60,11 @@ export default function EventWizard() {
       if (draft.eventType === "other" && !draft.customEventType?.trim()) {
         errs.push("Please specify your custom event type.");
       }
-      if (!draft.eventDate) errs.push("Event Date is required.");
+      if (!draft.eventDate) {
+        errs.push("Event Date is required.");
+      } else if (draft.eventDate < minEventDate) {
+        errs.push(`Previous dates, today, and tomorrow cannot be selected. Please choose ${minEventDate} or later.`);
+      }
       if (!draft.eventTime) errs.push("Event Time is required.");
       if (!draft.emirate) errs.push("Please select a city.");
       if (!draft.venueType) errs.push("Please select a venue type.");
@@ -338,15 +343,23 @@ export default function EventWizard() {
                   </label>
                   <input
                     type="date"
+                    min={minEventDate}
                     value={draft.eventDate}
                     onChange={(e) => set({ eventDate: e.target.value })}
                     className={cn(
                       "h-11 w-full rounded-lg border bg-surface px-3 text-sm focus:outline-none focus:border-[var(--primary)]",
-                      touchedSections[1] && !draft.eventDate ? "border-red-500 ring-1 ring-red-500/20" : "border-input"
+                      (touchedSections[1] && !draft.eventDate) || (draft.eventDate && draft.eventDate < minEventDate)
+                        ? "border-red-500 ring-1 ring-red-500/20"
+                        : "border-input"
                     )}
                   />
                   {touchedSections[1] && !draft.eventDate && (
                     <p className="mt-1 text-xs text-red-500 font-medium">Event date is required.</p>
+                  )}
+                  {draft.eventDate && draft.eventDate < minEventDate && (
+                    <p className="mt-1 text-xs text-red-500 font-medium">
+                      Previous dates, today, and tomorrow cannot be selected. Choose {minEventDate} or later.
+                    </p>
                   )}
                 </div>
                 <div>

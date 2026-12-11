@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { menu, eventCategories } from "@/data/mock";
 import { useEventDraft } from "@/store/eventStore";
-import { AED, formatDate } from "@/lib/format";
+import { AED, formatDate, getMinEventDate } from "@/lib/format";
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { bookingService } from "@/services/bookingService";
@@ -49,7 +49,8 @@ export default function QuotationView() {
     return guests;
   };
 
-  const eventDate = draft.eventDate || new Date().toISOString().split("T")[0];
+  const minEventDate = getMinEventDate(2);
+  const eventDate = draft.eventDate && draft.eventDate >= minEventDate ? draft.eventDate : minEventDate;
   const eventTypeLabel = draft.eventType === "other"
     ? (draft.customEventType || "Custom Event")
     : (eventCategories.find(c => c.id === draft.eventType)?.name || draft.eventType || "Event Gathering");

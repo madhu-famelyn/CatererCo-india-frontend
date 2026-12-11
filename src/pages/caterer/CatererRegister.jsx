@@ -30,10 +30,11 @@ const CUISINE_OPTIONS = [
 ];
 
 export default function CatererRegister() {
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, getValues, formState: { errors } } = useForm({
     defaultValues: {
       emirate: "",
       min_order_plates: 0,
+      max_order_plates: 0,
     },
   });
   const nav = useNavigate();
@@ -174,6 +175,17 @@ export default function CatererRegister() {
   };
 
   const onSubmit = async (data) => {
+    const minPax = data.min_order_plates !== "" && !isNaN(Number(data.min_order_plates)) ? Number(data.min_order_plates) : 0;
+    const maxPax = data.max_order_plates !== "" && !isNaN(Number(data.max_order_plates)) ? Number(data.max_order_plates) : 0;
+    if (minPax < 0 || maxPax < 0) {
+      toast.error("Minimum PAX and Maximum PAX cannot be negative.");
+      return;
+    }
+    if (minPax > 0 && maxPax > 0 && maxPax < minPax) {
+      toast.error("Maximum PAX must be greater than or equal to Minimum PAX.");
+      return;
+    }
+
     if (customServices.some((service) =>
       !service.name.trim() ||
       (service.price !== "" && (!Number.isFinite(Number(service.price)) || Number(service.price) < 0))
@@ -237,7 +249,8 @@ export default function CatererRegister() {
         address: data.address,
         password: data.password,
         cuisine_types: selectedCuisines,
-        min_order_plates: data.min_order_plates !== "" && !isNaN(Number(data.min_order_plates)) ? Number(data.min_order_plates) : 0,
+        min_order_plates: minPax,
+        max_order_plates: maxPax,
         google_rating: data.google_rating !== "" && !isNaN(Number(data.google_rating)) ? Number(data.google_rating) : undefined,
         years_in_business: data.years_in_business !== "" && !isNaN(Number(data.years_in_business)) ? Number(data.years_in_business) : undefined,
         orders_delivered: data.orders_delivered !== "" && !isNaN(Number(data.orders_delivered)) ? Number(data.orders_delivered) : undefined,
@@ -363,21 +376,50 @@ export default function CatererRegister() {
           <Input placeholder="Building, Street, Area" {...register("address", { required: true })} />
         </Field>
 
-        <Field label="Minimum order requirement (Plates / Guests)" error={errors.min_order_plates?.message}>
-          <div className="flex items-center gap-3">
-            <Input
-              type="number"
-              min="0"
-              placeholder="0 (No minimum)"
-              defaultValue={0}
-              {...register("min_order_plates", { min: 0 })}
-              className="w-36"
-            />
-            <span className="text-xs text-muted-foreground">
-              Minimum plates required to take an order (e.g. 20 plates, or 0 for no minimum). Caterers can set whatever minimum plate requirement they want.
-            </span>
-          </div>
-        </Field>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label="Minimum PAX" error={errors.min_order_plates?.message}>
+            <div className="space-y-1.5">
+              <Input
+                type="number"
+                min="0"
+                placeholder="0 (No minimum)"
+                defaultValue={0}
+                {...register("min_order_plates", {
+                  min: { value: 0, message: "Minimum PAX cannot be negative" },
+                })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Minimum PAX / guests required to take an order (e.g. 20 PAX, or 0 for no minimum). Caterers can set whatever minimum PAX requirement they want.
+              </p>
+            </div>
+          </Field>
+
+          <Field label="Maximum PAX" error={errors.max_order_plates?.message}>
+            <div className="space-y-1.5">
+              <Input
+                type="number"
+                min="0"
+                placeholder="0 (No maximum)"
+                defaultValue={0}
+                {...register("max_order_plates", {
+                  min: { value: 0, message: "Maximum PAX cannot be negative" },
+                  validate: (val) => {
+                    const maxVal = val !== "" && !isNaN(Number(val)) ? Number(val) : 0;
+                    const minRaw = getValues("min_order_plates");
+                    const minVal = minRaw !== "" && !isNaN(Number(minRaw)) ? Number(minRaw) : 0;
+                    if (minVal > 0 && maxVal > 0 && maxVal < minVal) {
+                      return "Maximum PAX must be greater than or equal to Minimum PAX";
+                    }
+                    return true;
+                  },
+                })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Maximum PAX / guests you can handle per order (e.g. 500 PAX, or 0 for no maximum). Caterers can set whatever maximum PAX limit they want.
+              </p>
+            </div>
+          </Field>
+        </div>
 
         {/* ── Credibility & Track Record ── */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

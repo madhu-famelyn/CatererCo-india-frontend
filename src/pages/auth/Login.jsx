@@ -1,13 +1,12 @@
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, Field } from "@/components/ui/Input";
 import { useAuth } from "@/store/authStore";
 import { authService } from "@/services/authService";
-import { loadGoogleScript } from "@/utils/googleAuth";
 
 export default function Login() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm();
@@ -16,7 +15,6 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   const redirectParam = searchParams.get("redirect");
   const [showPassword, setShowPassword] = useState(false);
-  const googleButtonRef = useRef(null);
 
   const getRedirectTarget = (role) => {
     if (redirectParam) return redirectParam;
@@ -38,61 +36,6 @@ export default function Login() {
       toast.error(msg);
     }
   };
-
-  const handleGoogleLoginSuccess = async (response) => {
-    try {
-      const idToken = response.credential;
-      const res = await authService.googleLogin(idToken, "customer");
-      login(res.user, res.role, res.access_token);
-      toast.success("Welcome back!");
-      nav(getRedirectTarget(res.role));
-    } catch (err) {
-      const msg = err.response?.data?.detail || "Google login failed. Please try again.";
-      toast.error(msg);
-    }
-  };
-
-  useEffect(() => {
-    let isMounted = true;
-    const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-
-    // Only attempt Google GSI initialization if a client ID is provided
-    if (!clientId || clientId.includes("your-google-client-id")) {
-      return;
-    }
-
-    loadGoogleScript()
-      .then((google) => {
-        if (!isMounted) return;
-        try {
-          if (window.__google_gsi_initialized !== clientId) {
-            google.accounts.id.initialize({
-              client_id: clientId,
-              callback: handleGoogleLoginSuccess,
-              auto_select: false,
-            });
-            window.__google_gsi_initialized = clientId;
-          }
-          if (googleButtonRef.current) {
-            google.accounts.id.renderButton(googleButtonRef.current, {
-              theme: "outline",
-              size: "large",
-              text: "continue_with",
-              width: 360,
-            });
-          }
-        } catch (e) {
-          console.warn("Google Sign-In initialization skipped:", e);
-        }
-      })
-      .catch((err) => {
-        console.error("Failed to load Google SDK", err);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
 
   return (
@@ -130,13 +73,7 @@ export default function Login() {
         </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>{isSubmitting ? "Signing in…" : "Sign in"}</Button>
       </form>
-      <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
-        <div className="h-px flex-1 bg-border" /> OR <div className="h-px flex-1 bg-border" />
-      </div>
-      <div className="flex justify-center w-full">
-        <div ref={googleButtonRef} />
-      </div>
-      <div className="mt-4 text-center text-sm text-muted-foreground space-y-1">
+      <div className="mt-6 text-center text-sm text-muted-foreground space-y-1">
         <div>New customer? <Link to="/register" className="font-medium text-[var(--primary)] hover:underline">Create an account</Link></div>
         <div>Caterer partner? <Link to="/caterer/login" className="font-medium text-[var(--primary)] hover:underline">Partner sign in →</Link></div>
       </div>
