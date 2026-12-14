@@ -6,13 +6,13 @@ import { useAuth } from "@/store/authStore";
 
 const items = [
   { to: "/caterer", label: "Overview", icon: LayoutDashboard, end: true },
-  { to: "/caterer/bookings", label: "Bookings", icon: Calendar },
-  { to: "/caterer/quotations", label: "Quotations", icon: FileCheck },
   { to: "/caterer/menu", label: "Master Menu", icon: ChefHat },
-  { to: "/caterer/packages", label: "AI Generate Package", icon: Wand2 },
   { to: "/caterer/addons", label: "Add-ons", icon: Users },
+  { to: "/caterer/packages", label: "AI Generate Package", icon: Wand2 },
   { to: "/caterer/gallery", label: "Gallery", icon: ImageIcon },
   { to: "/caterer/profile", label: "Business Profile", icon: Building2 },
+  { to: "/caterer/quotations", label: "Quotations", icon: FileCheck },
+  { to: "/caterer/bookings", label: "Bookings", icon: Calendar },
   { to: "/caterer/revenue", label: "Revenue", icon: BarChart3 },
 ];
 
