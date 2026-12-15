@@ -18,7 +18,7 @@ export default function Register() {
       const res = await authService.register(data);
       // Store email in sessionStorage so OTP page can use it
       sessionStorage.setItem("pending_email", data.email);
-      toast.success("Account created! Check your phone for the OTP.");
+      toast.success("Account created! OTP sent to your mail ID or check your spam folder.");
       nav("/verify-otp");
     } catch (err) {
       const msg = err.response?.data?.detail || "Registration failed. Please try again.";

@@ -19,6 +19,27 @@ export const getMinEventDate = (daysAhead = 2) => {
   return `${year}-${month}-${day}`;
 };
 
+export const getDaysFromToday = (dateStr) => {
+  if (!dateStr || typeof dateStr !== "string") return null;
+  const match = dateStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const [, year, month, day] = match;
+  const target = new Date(Number(year), Number(month) - 1, Number(day));
+  if (isNaN(target.getTime())) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+};
+
+export const isCatererAvailableForDate = (minPreparationDays, deliveryDate) => {
+  const prepDays = Number(minPreparationDays ?? 0);
+  if (!Number.isFinite(prepDays) || prepDays <= 0) return true;
+  if (!deliveryDate) return true;
+  const daysUntilDelivery = getDaysFromToday(deliveryDate);
+  if (daysUntilDelivery === null) return false;
+  return daysUntilDelivery >= prepDays;
+};
+
 export const formatDateTime = (d) =>
   new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(d));
 

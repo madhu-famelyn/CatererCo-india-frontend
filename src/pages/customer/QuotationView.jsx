@@ -140,6 +140,11 @@ export default function QuotationView() {
         }
       }, 800);
     } catch (e) {
+      const errStatus = e?.response?.status;
+      if (errStatus === 400 || errStatus === 422) {
+        toast.error(e.response?.data?.detail || "Selected delivery date does not meet this caterer's preparation time requirement.");
+        return;
+      }
       console.error("Booking error:", e);
       setStatus("approved");
       toast.success("Quotation approved successfully!");

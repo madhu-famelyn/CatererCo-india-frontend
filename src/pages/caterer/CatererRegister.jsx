@@ -35,6 +35,7 @@ export default function CatererRegister() {
       emirate: "",
       min_order_plates: 0,
       max_order_plates: 0,
+      min_preparation_days: 0,
     },
   });
   const nav = useNavigate();
@@ -177,12 +178,17 @@ export default function CatererRegister() {
   const onSubmit = async (data) => {
     const minPax = data.min_order_plates !== "" && !isNaN(Number(data.min_order_plates)) ? Number(data.min_order_plates) : 0;
     const maxPax = data.max_order_plates !== "" && !isNaN(Number(data.max_order_plates)) ? Number(data.max_order_plates) : 0;
+    const minPrepDays = data.min_preparation_days !== "" && !isNaN(Number(data.min_preparation_days)) ? Number(data.min_preparation_days) : 0;
     if (minPax < 0 || maxPax < 0) {
       toast.error("Minimum PAX and Maximum PAX cannot be negative.");
       return;
     }
     if (minPax > 0 && maxPax > 0 && maxPax < minPax) {
       toast.error("Maximum PAX must be greater than or equal to Minimum PAX.");
+      return;
+    }
+    if (minPrepDays < 0 || !Number.isInteger(minPrepDays)) {
+      toast.error("Minimum Preparation Time (Days) must be a non-negative whole number.");
       return;
     }
 
@@ -251,6 +257,7 @@ export default function CatererRegister() {
         cuisine_types: selectedCuisines,
         min_order_plates: minPax,
         max_order_plates: maxPax,
+        min_preparation_days: minPrepDays,
         google_rating: data.google_rating !== "" && !isNaN(Number(data.google_rating)) ? Number(data.google_rating) : undefined,
         years_in_business: data.years_in_business !== "" && !isNaN(Number(data.years_in_business)) ? Number(data.years_in_business) : undefined,
         orders_delivered: data.orders_delivered !== "" && !isNaN(Number(data.orders_delivered)) ? Number(data.orders_delivered) : undefined,
@@ -420,6 +427,32 @@ export default function CatererRegister() {
             </div>
           </Field>
         </div>
+
+        <Field label="Minimum Preparation Time (Days)" error={errors.min_preparation_days?.message}>
+          <div className="space-y-1.5">
+            <Input
+              type="number"
+              min="0"
+              step="1"
+              placeholder="e.g., 4"
+              defaultValue={0}
+              {...register("min_preparation_days", {
+                min: { value: 0, message: "Minimum preparation time cannot be negative" },
+                validate: (val) => {
+                  if (val === "" || val === undefined || val === null) return true;
+                  const num = Number(val);
+                  if (!Number.isInteger(num) || num < 0) {
+                    return "Enter a non-negative whole number of days";
+                  }
+                  return true;
+                },
+              })}
+            />
+            <p className="text-xs text-muted-foreground">
+              Minimum number of days required by the caterer to prepare and fulfill an order. Each caterer can configure their own preparation time.
+            </p>
+          </div>
+        </Field>
 
         {/* ── Credibility & Track Record ── */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

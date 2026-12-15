@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { Input, Field, Textarea } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Upload, ChefHat, X, Plus, Star, Trophy, PackageCheck, Leaf, ShieldCheck, FileText, ExternalLink } from "lucide-react";
+import { Upload, ChefHat, X, Plus, Star, Trophy, PackageCheck, Leaf, ShieldCheck, FileText, ExternalLink, Clock } from "lucide-react";
 import { catererService } from "@/services/catererService";
 import { api } from "@/lib/api";
 import { useAuth } from "@/store/authStore";
@@ -47,6 +47,8 @@ export default function CatererProfile() {
     emirate: "Hyderabad",
     about: "",
     min_order_plates: 0,
+    max_order_plates: 0,
+    min_preparation_days: 0,
     google_rating: "",
     google_reviews_count: "",
     google_review_url: "",
@@ -198,6 +200,7 @@ export default function CatererProfile() {
         about: profile.about || "",
         min_order_plates: profile.min_order_plates ?? 0,
         max_order_plates: profile.max_order_plates ?? 0,
+        min_preparation_days: profile.min_preparation_days ?? 0,
         google_rating: profile.google_rating ?? "",
         years_in_business: profile.years_in_business ?? "",
         orders_delivered: profile.orders_delivered ?? "",
@@ -295,12 +298,17 @@ export default function CatererProfile() {
     if (!profile?.id) return;
     const minPax = formData.min_order_plates !== "" && !isNaN(Number(formData.min_order_plates)) ? Number(formData.min_order_plates) : 0;
     const maxPax = formData.max_order_plates !== "" && !isNaN(Number(formData.max_order_plates)) ? Number(formData.max_order_plates) : 0;
+    const minPrepDays = formData.min_preparation_days !== "" && !isNaN(Number(formData.min_preparation_days)) ? Number(formData.min_preparation_days) : 0;
     if (minPax < 0 || maxPax < 0) {
       toast.error("Minimum PAX and Maximum PAX cannot be negative.");
       return;
     }
     if (minPax > 0 && maxPax > 0 && maxPax < minPax) {
       toast.error("Maximum PAX must be greater than or equal to Minimum PAX.");
+      return;
+    }
+    if (minPrepDays < 0 || !Number.isInteger(minPrepDays)) {
+      toast.error("Minimum Preparation Time (Days) must be a non-negative whole number.");
       return;
     }
     if (customServices.some((service) =>
@@ -350,6 +358,7 @@ export default function CatererProfile() {
       about: formData.about,
       min_order_plates: minPax,
       max_order_plates: maxPax,
+      min_preparation_days: minPrepDays,
       cuisine_types: selectedCuisines,
       is_eco_friendly: isEcoFriendly,
       eco_practices: isEcoFriendly ? ["iso_14001"] : [],
@@ -437,7 +446,49 @@ export default function CatererProfile() {
             <p className="text-xs text-muted-foreground mb-4">
               These stats are shown to customers on menu builder and caterer cards. They build trust and help customers choose you.
             </p>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="grid gap-4 sm:grid-cols-3 mb-4">
+              <Field label="Minimum PAX">
+                <Input
+                  name="min_order_plates"
+                  type="number"
+                  min="0"
+                  placeholder="0 (No minimum)"
+                  value={formData.min_order_plates ?? 0}
+                  onChange={handleChange}
+                />
+              </Field>
+              <Field label="Maximum PAX">
+                <Input
+                  name="max_order_plates"
+                  type="number"
+                  min="0"
+                  placeholder="0 (No maximum)"
+                  value={formData.max_order_plates ?? 0}
+                  onChange={handleChange}
+                />
+              </Field>
+              <Field label="Minimum Preparation Time (Days)">
+                <div className="space-y-1.5">
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                    <Input
+                      name="min_preparation_days"
+                      type="number"
+                      min="0"
+                      step="1"
+                      placeholder="e.g., 4"
+                      value={formData.min_preparation_days ?? 0}
+                      onChange={handleChange}
+                      className="pl-9"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Minimum number of days required by the caterer to prepare and fulfill an order. Each caterer can configure their own preparation time.
+                  </p>
+                </div>
+              </Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
               <Field label="Google Rating (out of 5)">
                 <div className="relative">
                   <Star className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-amber-400" />
@@ -479,26 +530,6 @@ export default function CatererProfile() {
                     className="pl-9"
                   />
                 </div>
-              </Field>
-              <Field label="Minimum PAX">
-                <Input
-                  name="min_order_plates"
-                  type="number"
-                  min="0"
-                  placeholder="0 (No minimum)"
-                  value={formData.min_order_plates ?? 0}
-                  onChange={handleChange}
-                />
-              </Field>
-              <Field label="Maximum PAX">
-                <Input
-                  name="max_order_plates"
-                  type="number"
-                  min="0"
-                  placeholder="0 (No maximum)"
-                  value={formData.max_order_plates ?? 0}
-                  onChange={handleChange}
-                />
               </Field>
             </div>
           </div>

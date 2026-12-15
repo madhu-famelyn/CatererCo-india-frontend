@@ -33,6 +33,12 @@ export default function Login() {
       nav(getRedirectTarget(res.role));
     } catch (err) {
       const msg = err.response?.data?.detail || "Login failed. Please check your credentials.";
+      if (err.response?.status === 403 && msg.toLowerCase().includes("not verified")) {
+        sessionStorage.setItem("pending_email", data.email ? data.email.trim() : "");
+        toast.error(msg);
+        nav("/verify-otp");
+        return;
+      }
       toast.error(msg);
     }
   };
